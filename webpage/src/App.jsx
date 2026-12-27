@@ -1,24 +1,28 @@
-import { Routes, Route } from "react-router-dom";
-import Login from "./assets/pages/Login";
-import Register from "./assets/pages/Register";
-import MainLayout from "./assets/Layout/MainLayout";
-import Error from "./assets/pages/Error";
-import Other from "./assets/pages/Other";
-import DocumentsPage from "./assets/pages/Documents";
-import Upload from "./assets/pages/Upload";
-import { useState } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
+import { useAuth } from "./context/AuthContext";
+import Auth from "./pages/Auth";
+import Dashboard from "./pages/Dashboard";
+
+function Protected({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return <p className="center-note">Loading...</p>;
+  return user ? children : <Navigate to="/login" replace />;
+}
+
 export default function App() {
-  const [user, setUser] = useState(null);
   return (
     <Routes>
-      <Route path="/" element={<Login setUser={setUser} />} />
-      <Route path="/registerpage" element={<Register />} />
-      <Route element={<MainLayout user={user} />}>
-        <Route path="/toupload" element={<Upload />} />
-        <Route path="/document" element={<DocumentsPage />} />
-      </Route>
-      <Route path="/other" element={<Other />} />
-      <Route path="*" element={<Error />} />
+      <Route path="/login" element={<Auth mode="login" />} />
+      <Route path="/register" element={<Auth mode="register" />} />
+      <Route
+        path="/"
+        element={
+          <Protected>
+            <Dashboard />
+          </Protected>
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
